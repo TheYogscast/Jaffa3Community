@@ -5,7 +5,7 @@ const getDates = (d = undefined) => {
     year,
     start: new Date(year, 11, 1, 0, 0, 0, 0), // When the commands start working
     launch: new Date(year, 11, 1, 17, 0, 0, 0), // When the commands start returning data (collection available)
-    end: new Date(year, 11, 15, 0, 0, 0, 0), // When the commands switch to past tense (collection ended)
+    end: new Date(year, 11, 15, 8, 0, 0, 0), // When the commands switch to past tense (collection ended)
     extended: new Date(year + 1, 0, 8, 0, 0, 0, 0) // When the commands stop working
   });
 };
