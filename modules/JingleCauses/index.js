@@ -19,8 +19,8 @@ module.exports = {
       // Collection hasn't yet launched
       if (now < jingleDates.launch) return reply(msgNotLaunched(jaffamod, discord));
 
-      // Get the campaign data from the Tiltify API
-      return jaffamod.api.get('https://dashboard.jinglejam.co.uk/api/tiltify').then(res => {
+      // Get the event data from the Jingle Jam API
+      return jaffamod.api.get('https://dashboard.jinglejam.co.uk/api/v1/event').then(res => {
         // Validate the response from API, forcing ourselves into the catch block if it's invalid
         const error = validateResponse(res);
         if (error) throw new Error(`Got bad data: ${error}: ${JSON.stringify(res && res.data)}`);

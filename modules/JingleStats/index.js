@@ -20,8 +20,8 @@ module.exports = {
       // Collection hasn't yet launched
       if (now < jingleDates.launch) return reply(msgNotLaunched(jaffamod, discord));
 
-      // Get the total raised from the magical API
-      return jaffamod.api.get('https://dashboard.jinglejam.co.uk/api/tiltify').then(res => {
+      // Get the event data from the Jingle Jam API
+      return jaffamod.api.get('https://dashboard.jinglejam.co.uk/api/v1/event').then(res => {
         // Validate the response from API, forcing ourselves into the catch block if it's invalid
         const error = validateResponse(res);
         if (error) throw new Error(`Got bad data: ${error}: ${JSON.stringify(res && res.data)}`);
@@ -31,8 +31,16 @@ module.exports = {
         const hoursSinceLaunch = Math.max(timeSinceLaunch / 1000 / 60 / 60, 1);
         const daysSinceLaunch = Math.max(hoursSinceLaunch / 24, 1);
 
+        // Process data
+        const yogscastCampaign = res.data.campaigns.items.find(campaign => campaign.user.slug === 'yogscast');
+        if (!yogscastCampaign)
+          throw new Error('Got bad data: Response#data#campaigns#items does not contain a Yogscast campaign');
+
         // Stats!
-        const total = jaffamod.utils.getBold(formatMoney('£', res.data.raised), discord);
+        const totalRaised = jaffamod.utils.getBold(formatMoney('£', res.data.raised), discord);
+        const totalYogscast = jaffamod.utils.getBold(formatMoney('£', yogscastCampaign.raised), discord);
+        const totalFundraisers = jaffamod.utils.getBold(formatMoney('£', res.data.raised - yogscastCampaign.raised), discord);
+
         const average = jaffamod.utils.getBold(formatMoney('£', res.data.raised / res.data.donations), discord);
 
         const collections = jaffamod.utils.getBold(res.data.collections.redeemed.toLocaleString(), discord);
@@ -47,7 +55,7 @@ module.exports = {
 
         // Message for collection being active
         if (now < jingleDates.end)
-          return paginateReply(`We've raised a total of ${total} for charity, with ${collections} Games Collections redeemed, during Jingle Jam ${jingleDates.year} so far!`
+          return paginateReply(`We've raised a total of ${totalRaised} for charity (${totalYogscast} by the Yogscast, ${totalFundraisers} from fundraisers), with ${collections} Games Collections redeemed, during Jingle Jam ${jingleDates.year} so far!`
             + ` That works out to an average of ${average} per donation, and ${perCollection} donated to awesome causes per collection claimed! ${shookEmote(jaffamod, discord)}`
             + ` Per hour, that's approximately ${perHour} donated and ${collectionsPerHour} collections claimed.`
             + ` Or, instead, that's roughly ${collectionsPerDay} collections claimed and ${perDay} donated per day on average.`
@@ -55,7 +63,7 @@ module.exports = {
             + ` Get involved by donating now at ${jaffamod.utils.getLink('https://jinglejam.co.uk/donate', discord)}`, reply, discord);
 
         // Message for post-collection
-        return paginateReply(`We raised a total of ${total} for charity, with ${collections} Games Collections redeemed, during Jingle Jam ${jingleDates.year}!`
+        return paginateReply(`We raised a total of ${totalRaised} for charity (${totalYogscast} by the Yogscast, ${totalFundraisers} from fundraisers), with ${collections} Games Collections redeemed, during Jingle Jam ${jingleDates.year}!`
           + ` That worked out to ${average} per donation, and ${perCollection} donated per collection claimed on average! ${shookEmote(jaffamod, discord)}`
           + ` Hourly, ${collectionsPerHour} collections were claimed and ${perHour} was donated to some awesome causes.`
           + ` Or, per day during the Jingle Jam, ${collectionsPerDay} collections were claimed and ${perDay} donated.`
