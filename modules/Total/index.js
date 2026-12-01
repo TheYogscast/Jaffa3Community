@@ -18,15 +18,15 @@ module.exports = {
       // Collection hasn't yet launched
       if (now < jingleDates.launch) return reply(msgNotLaunched(jaffamod, discord));
 
-      // Get the total raised from the magical API
-      jaffamod.api.get('https://dashboard.jinglejam.co.uk/api/tiltify').then(res => {
+      // Get the event data from the Jingle Jam API
+      jaffamod.api.get('https://dashboard.jinglejam.co.uk/api/v1/event').then(res => {
         // Validate the response from API, forcing ourselves into the catch block if it's invalid
         const error = validateResponse(res);
         if (error) throw new Error(`Got bad data: ${error}: ${JSON.stringify(res && res.data)}`);
 
         // Process data
         const totalRaised = jaffamod.utils.getBold(formatMoney('£', res.data.raised), discord);
-        const totalRaisedUsd = jaffamod.utils.getBold(formatMoney('$', res.data.raised * res.data.dollarConversionRate), discord);
+        const totalRaisedUsd = jaffamod.utils.getBold(formatMoney('$', res.data.raised * res.data.meta.dollarConversionRate), discord);
 
         // Message for collection being active
         if (now < jingleDates.end)

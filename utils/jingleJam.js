@@ -24,13 +24,15 @@ const validateResponse = res => {
   if (!hasKey(res, 'data') || !isObject(res.data))
     return 'Response does not contain a data object';
 
+  // Validate the metadata
+  if (!hasKey(res.data, 'meta') || !isObject(res.data.meta))
+    return 'Response#data does not contain a meta object';
+  if (!hasKey(res.data.meta, 'dollarConversionRate') || typeof res.data.meta.dollarConversionRate !== 'number')
+    return 'Response#data#meta does not contain a dollarConversionRate number';
+
   // Validate the raised data
   if (!hasKey(res.data, 'raised') || typeof res.data.raised !== 'number')
     return 'Response#data does not contain a raised number';
-
-  // Validate the conversion rate data
-  if (!hasKey(res.data, 'dollarConversionRate') || typeof res.data.dollarConversionRate !== 'number')
-    return 'Response#data does not contain an dollarConversionRate number';
 
   // Validate the collections data
   if (!hasKey(res.data, 'collections') || !isObject(res.data.collections))
@@ -40,7 +42,7 @@ const validateResponse = res => {
 
   // Validate the donations data
   if (!hasKey(res.data, 'donations') || typeof res.data.donations !== 'number')
-    return 'Response#data does not contain a donations object';
+    return 'Response#data does not contain a donations number';
 
   // Validate the history data
   if (!hasKey(res.data, 'history') || !Array.isArray(res.data.history))
@@ -64,6 +66,22 @@ const validateResponse = res => {
       return 'Response#data#causes#[] does not contain a name string';
     if (!hasKey(cause, 'raised') || typeof cause.raised !== 'number')
       return 'Response#data#causes#[] does not contain a raised number';
+  }
+
+  // Validate the campaigns data
+  if (!hasKey(res.data, 'campaigns') || !isObject(res.data.campaigns))
+    return 'Response#data does not contain a campaigns object';
+  if (!hasKey(res.data.campaigns, 'items') || !Array.isArray(res.data.campaigns.items))
+    return 'Response#data#campaigns does not contain an items array';
+  for (const campaign of res.data.campaigns.items) {
+    if (!isObject(campaign))
+      return 'Response#data#campaigns#items#[] is not an object';
+    if (!hasKey(campaign, 'raised') || typeof campaign.raised !== 'number')
+      return 'Response#data#campaigns#items#[] does not contain a raised number';
+    if (!hasKey(campaign, 'user') || !isObject(campaign.user))
+      return 'Response#data#campaigns#items#[] does not contain a user object';
+    if (!hasKey(campaign.user, 'slug') || typeof campaign.user.slug !== 'string')
+      return 'Response#data#campaigns#items#[]#user does not contain a slug string';
   }
 
   return null;
